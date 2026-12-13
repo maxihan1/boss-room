@@ -3,7 +3,8 @@
 name: QA 배포
 on:
   push:
-    branches: [showcase]
+    # qa-build/** 는 배포 없이 빌드만 해 본다(실행 중인 작성 · 테스트가 쓰는 게임 서버를 건드리지 않게)
+    branches: [showcase, 'qa-build/**']
   workflow_dispatch:
 concurrency:
   group: qa-deploy
@@ -12,7 +13,7 @@ permissions:
   contents: read
 env:
   UNITY_VERSION: 6000.3.10f1
-  CONTROL_CLI_REF: v0.18.0
+  CONTROL_CLI_REF: v0.29.0
 jobs:
   no:
     runs-on: ubuntu-latest
@@ -96,6 +97,7 @@ jobs:
           retention-days: 7
   deploy:
     needs: [no, unity]
+    if: github.ref == 'refs/heads/showcase'
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.no.outputs.build }}
